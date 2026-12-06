@@ -1,0 +1,88 @@
+.lsmn-die-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.lsmn-die-dialog fieldset {
+  margin: 0;
+}
+
+.lsmn-die-dialog__note {
+  margin: 0.2rem 0;
+  text-align: center;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lsmn-die-dialog__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  cursor: pointer;
+}
+
+.lsmn-die-dialog__choice input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.lsmn-die-dialog__choice strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.lsmn-die-dialog__choice small {
+  color: var(--color-text-secondary, inherit);
+}
+
+/* Small, decorative artwork on modified Project FU check cards. */
+.lsmn-chat-message--decorated {
+  position: relative;
+  isolation: isolate;
+}
+
+.lsmn-chat-message--decorated::before,
+.lsmn-chat-message--decorated::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  left: 0.2rem;
+  right: 0.2rem;
+  height: 5.25rem;
+  z-index: 0;
+  border-radius: inherit;
+  background-repeat: no-repeat;
+  background-position: center top;
+  pointer-events: none;
+}
+
+.lsmn-chat-message--decorated > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lsmn-chat-message--maneki-neko:not(.lsmn-chat-message--lucky-seven)::before {
+  background-image: url("../assets/chat-card-decorations/maneki-neco.png");
+  background-size: min(100%, 16.4rem) auto;
+  opacity: 0.42;
+}
+
+.lsmn-chat-message--lucky-seven:not(.lsmn-chat-message--maneki-neko)::after {
+  background-image: url("../assets/chat-card-decorations/lucky-seven.png");
+  background-position: right 0.35rem top;
+  background-size: auto 5.1rem;
+  opacity: 0.5;
+}
+
+.lsmn-chat-message--maneki-neko.lsmn-chat-message--lucky-seven::before {
+  background-image: url("../assets/chat-card-decorations/dubble.png");
+  background-size: min(100%, 16.4rem) auto;
+  opacity: 0.44;
+}
+
+.lsmn-chat-message--maneki-neko.lsmn-chat-message--lucky-seven::after {
+  display: none;
+}
