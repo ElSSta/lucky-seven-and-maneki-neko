@@ -1,0 +1,10 @@
+{
+  "name": "lucky-seven-and-maneki-neko",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check scripts/main.mjs && node --check scripts/domain.mjs && node --check scripts/check-helpers.mjs && node --check scripts/chat-card-decorations.mjs && node --check scripts/mechanics/lucky-seven.mjs && node --check scripts/mechanics/maneki-neko.mjs",
+    "test": "npm run check && node --test tests/*.test.mjs"
+  }
+}
