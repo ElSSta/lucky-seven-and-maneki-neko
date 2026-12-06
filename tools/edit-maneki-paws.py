@@ -13,7 +13,7 @@ ART = Path("assets/chat-card-decorations/maneki-neco.png")
 # Paw #1 (far lower-left) and paw #3 (lower paw in the left-hand pair).
 REGIONS = (
     (0.028, 0.545, 0.137, 0.985),
-    (0.166, 0.535, 0.283, 0.955),
+    (0.166, 0.535, 0.300, 0.955),
 )
 
 image = Image.open(ART).convert("RGBA")
