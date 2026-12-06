@@ -63,10 +63,29 @@ export const ManekiNeko = {
     }
     const progress = this._getProgress(actor);
     const progressDocument = progress?.parent?.parent;
-    if (!progressDocument || typeof progressDocument.update !== 'function') {
+    if (!progress || !progressDocument || typeof progressDocument.update !== 'function') {
       throw new Error('Could not resolve Maneki Neko progress document');
     }
-    await progressDocument.update({ 'system.rules.progress.current': value });
+
+    // Project FU 5.x exposes Actor.updateProgress. Prefer the system API so
+    // the arcanum track follows the system's own update/clamping behaviour.
+    if (typeof actor.updateProgress === 'function') {
+      const step = Number(progress.step ?? 1);
+      const delta = value - progress.current;
+      if (!Number.isFinite(step) || step <= 0 || !Number.isInteger(delta / step)) {
+        throw new Error('Maneki Neko progress cannot be changed by an exact number of system steps');
+      }
+      await actor.updateProgress(MANEKI_NEKO_PROGRESS_ID, delta / step);
+    } else {
+      // Compatibility fallback for Project FU builds that expose the track
+      // but do not implement Actor.updateProgress.
+      await progressDocument.update({ 'system.rules.progress.current': value });
+    }
+
+    const updated = this._getProgress(actor)?.current;
+    if (updated !== value) {
+      throw new Error(`Maneki Neko progress update did not persist (expected ${value}, received ${updated})`);
+    }
   },
 
   _getCheckHistory(actor, flag) {
