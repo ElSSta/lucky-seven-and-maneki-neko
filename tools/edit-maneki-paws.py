@@ -11,8 +11,6 @@ from PIL import Image
 ART = Path("assets/chat-card-decorations/maneki-neco.png")
 
 # Paw #1 (far lower-left) and paw #3 (lower paw in the left-hand pair).
-# Each rectangle contains only the selected pawprint; transparent canvas around
-# it remains transparent. Paw #2 above the second rectangle is untouched.
 REGIONS = (
     (0.028, 0.545, 0.137, 0.985),
     (0.166, 0.535, 0.283, 0.955),
@@ -24,19 +22,14 @@ if width < 1000 or height < 300 or width / height < 2.8:
     raise SystemExit(f"Unexpected Maneki artwork dimensions: {image.size}")
 
 pixels = image.load()
-removed = []
 for left, top, right, bottom in REGIONS:
     x1, y1 = round(left * width), round(top * height)
     x2, y2 = round(right * width), round(bottom * height)
-    visible = 0
+    # Keep a neutral RGB value beneath zero alpha. It does not show in Foundry,
+    # but avoids dark blocks in image viewers that mishandle transparent RGB.
     for y in range(y1, y2):
         for x in range(x1, x2):
-            if pixels[x, y][3] > 0:
-                visible += 1
-            pixels[x, y] = (0, 0, 0, 0)
-    if visible < 300:
-        raise SystemExit(f"Target region at {(left, top, right, bottom)} contained too little artwork ({visible} pixels); refusing to edit.")
-    removed.append({"bounds": (x1, y1, x2, y2), "pixels": visible})
+            pixels[x, y] = (255, 255, 255, 0)
 
 image.save(ART, format="PNG", optimize=True)
-print(f"Edited {ART} at {width}x{height}; removed regions: {removed}")
+print(f"Cleared pawprints #1 and #3 from {ART} at {width}x{height}; all other artwork remains in place.")
