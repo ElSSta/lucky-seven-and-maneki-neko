@@ -2,7 +2,7 @@
   "id": "lucky-seven-and-maneki-neko",
   "title": "Lucky Seven & Maneki Neko",
   "description": "Автоматизация Lucky Seven и Maneki-Neko для Fabula Ultima / Project FU. По правому клику по карточке броска открывается меню доступных действий.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14",
