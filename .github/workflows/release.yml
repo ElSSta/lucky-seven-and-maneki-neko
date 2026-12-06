@@ -1,0 +1,62 @@
+name: Publish Foundry package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'module.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run tests
+        run: npm test
+      - name: Prepare release package
+        id: package
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./module.json').version")"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid module version: $VERSION" >&2
+            exit 1
+          fi
+          TAG="v${VERSION}"
+          mkdir -p dist/package
+          cp module.json dist/package/module.json
+          cp -R scripts styles lang templates assets dist/package/
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'dist/package/module.json';
+          const manifest = JSON.parse(fs.readFileSync(path, 'utf8'));
+          const version = manifest.version;
+          const base = 'https://github.com/ElSSta/lucky-seven-and-maneki-neko';
+          manifest.manifest = `${base}/releases/latest/download/module.json`;
+          manifest.download = `${base}/releases/download/v${version}/module.zip`;
+          fs.writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+          NODE
+          cp dist/package/module.json dist/module.json
+          (cd dist/package && zip -qr ../module.zip .)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.package.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Lucky Seven & Maneki Neko ${{ steps.package.outputs.version }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            dist/module.json
+            dist/module.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
