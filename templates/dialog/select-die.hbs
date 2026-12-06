@@ -1,0 +1,20 @@
+<div class="lsmn-die-dialog">
+  {{#if noteLabel}}
+    <fieldset class="resource-content">
+      <legend>{{noteLabel}}</legend>
+      <p class="lsmn-die-dialog__note"><strong>{{noteValue}}</strong></p>
+    </fieldset>
+  {{/if}}
+
+  <fieldset class="resource-content flexcol">
+    <legend>{{chooseLabel}}</legend>
+    {{#each dice}}
+      <label class="lsmn-die-dialog__choice">
+        <input type="radio" name="dieIndex" value="{{this.index}}" {{#if this.selected}}checked{{/if}} />
+        <span>{{this.label}}{{#if this.faces}} (d{{this.faces}}){{/if}}</span>
+        <strong>{{this.value}}</strong>
+        {{#if this.attribute}}<small>({{this.attribute}})</small>{{/if}}
+      </label>
+    {{/each}}
+  </fieldset>
+</div>
